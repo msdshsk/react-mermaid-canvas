@@ -51,10 +51,10 @@ source ──► preprocess ──► detect ──► parser ──► model �
 | `requirement.unquoted-name` | 引用符で囲んでいない非 ASCII の要件名・要素名（`"受注登録"` のように囲めば Mermaid でも通る） |
 | `requirement.unquoted-text` | 引用符で囲んでいない非 ASCII のフィールド値 |
 | `state.non-ascii-statement` | state 図の `class` / `style` / `classDef` に書いた非 ASCII の名前（`状態:::cls` の形なら Mermaid でも通る） |
+| `er.space-separated-keys` | 空白で区切った ER のキー（`PK FK`）。Mermaid は `PK, FK` |
 
 ### 意図的に変えているところ
 
-- ER の空白区切りのキー（`PK FK`）を受け付ける（Mermaid は `PK, FK`）
 - state の並行領域の ID は `<複合状態>_region<n>`（Mermaid はランダムな ID）
 - state のノートは、点線でつないだ独立したノードとして描く
 
@@ -143,4 +143,25 @@ import { builtInDiagrams } from '@msdshsk/react-mermaid-canvas';
 
 ## 診断
 
-`onDiagnostics` で、`{ severity, code, message, line, column }` の配列を受け取る。`showDiagnostics` を付けると、キャンバスの右下にも表示する。`/core` の `parseDiagram` も同じ診断を返すので、描画せずに構文を検証できる。
+`onDiagnostics` で、`{ severity, code, message, line, column, category }` の配列を受け取る。`showDiagnostics` を付けると、キャンバスの右下にも表示する。`/core` の `parseDiagram` も同じ診断を返すので、描画せずに構文を検証できる。
+
+`line` / `column` は元のソースでの位置（1 始まり）。文が途中で終わっている場合は、最後の語の直後を指す。
+
+### 区分（`category`）
+
+| 区分 | 意味 | 例 |
+|---|---|---|
+| `skipped` | 書かれた内容の一部を読めなかった、または適用できなかった。図は書いたとおりには描かれない | 読めない文（`*.syntax`）、閉じていないブロック、存在しないノードへの参照、不正な `direction` |
+| `incompatible` | 書いたとおりに描けるが、標準の Mermaid ではエラーになる | 上の「Mermaid ではエラーになるが、警告を出して描くもの」の表 |
+| `ignored` | 構文としては正しいが、キャンバスでは描かない | `click`、アイコン、未対応の `@{ shape }`（四角で代用）、`%%{init}%%` の解釈できない設定 |
+
+区分は `parseDiagram` が付ける。自作の図種（`DiagramDefinition`）で出す診断は、`category` を自分で指定できる。指定しない場合、`info` 以外は `skipped` になる。
+
+### 厳格モード
+
+`strict: true` を指定すると、`skipped` と `incompatible` の診断を `severity: 'error'` にする。パースと描画はいつもどおり行う（`status` も変わらない）。「書いたとおりに描けない図」や「標準の Mermaid で表示できない図」を受け付けたくない場合に使う。
+
+```ts
+const parsed = parseDiagram(source, { diagrams: builtInDiagrams, strict: true });
+const rejected = parsed.status !== 'ok' || parsed.diagnostics.some((d) => d.severity === 'error');
+```

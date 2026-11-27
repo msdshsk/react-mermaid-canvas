@@ -1,4 +1,5 @@
-export type { DiagramKind, Diagnostic, DiagnosticSeverity, Direction } from './types';
+export type { DiagramKind, Diagnostic, DiagnosticSeverity, DiagnosticCategory, Direction } from './types';
+export { categorize } from './diagnostics';
 export { CANVAS_DIAGRAM_KINDS, normalizeDirection } from './types';
 
 export type {

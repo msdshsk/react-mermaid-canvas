@@ -3,6 +3,7 @@ import type { ParseContext } from '../../core/diagram';
 import { splitStatements, type Statement } from '../../core/syntax/statements';
 import { parseStyleDeclarations, type StyleDeclarations } from '../../core/syntax/style';
 import { unquote } from '../../core/syntax/text';
+import { errorPosition } from '../../core/syntax/tokens';
 import { normalizeDirection, type Diagnostic } from '../../core/types';
 import { erGrammar, erLexer, erTokens, type EntityRef } from './grammar';
 import type { ErEntity, ErGroup, ErModel, ErRelationship } from './model';
@@ -156,6 +157,17 @@ function parseEntityBlock(
     if (!tokens) return;
     const attr = runRule(attrSt, tokens, () => erGrammar.attribute(), diagnostics);
     if (attr) entity.attributes.push(attr);
+    // Accepted here, but Mermaid needs commas between keys (`PK, FK`).
+    const spaced = /\b(?:PK|FK|UK)\s+(?:PK|FK|UK)\b/.exec(lineText);
+    if (attr && spaced) {
+      diagnostics.push({
+        severity: 'warning',
+        code: 'er.space-separated-keys',
+        message: `Keys must be comma-separated in standard Mermaid: \`${spaced[0].replace(/\s+/, ', ')}\`.`,
+        line,
+        column: attrSt.column + spaced.index,
+      });
+    }
   });
 }
 
@@ -197,12 +209,15 @@ function runRule<T>(st: Statement, tokens: IToken[], rule: () => T, diagnostics:
   const errors: IRecognitionException[] = erGrammar.errors;
   if (errors.length > 0) {
     const tok = errors[0].token;
+    const pos = errorPosition(st, tok, tokens);
     diagnostics.push({
       severity: 'warning',
       code: 'er.syntax',
-      message: `Cannot parse \`${firstLine(st.text)}\`${tok?.image ? ` near \`${tok.image}\`` : ''}; statement skipped.`,
-      line: st.line + (tok?.startLine ?? 1) - 1,
-      column: tok?.startLine === 1 ? st.column + (tok.startColumn ?? 1) - 1 : tok?.startColumn,
+      message: pos.atEnd
+        ? `\`${firstLine(st.text)}\` ends unexpectedly; statement skipped.`
+        : `Cannot parse \`${firstLine(st.text)}\` near \`${tok.image}\`; statement skipped.`,
+      line: pos.line,
+      column: pos.column,
     });
     return undefined;
   }

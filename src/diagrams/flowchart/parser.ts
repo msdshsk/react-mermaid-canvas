@@ -3,6 +3,7 @@ import type { ParseContext } from '../../core/diagram';
 import { splitStatements, type Statement } from '../../core/syntax/statements';
 import { parseStyleDeclarations, type StyleDeclarations } from '../../core/syntax/style';
 import { normalizeLabel, unquote } from '../../core/syntax/text';
+import { errorPosition } from '../../core/syntax/tokens';
 import { normalizeDirection, type Diagnostic, type Direction } from '../../core/types';
 import { flowGrammar, flowLexer, type GraphStatement, type VertexRef } from './grammar';
 import type { ArrowHead, FlowLink, FlowModel, FlowNode, FlowShape, FlowSubgraph, LinkStroke } from './model';
@@ -222,11 +223,15 @@ function parseGraphStatement(st: Statement, diagnostics: Diagnostic[]): GraphSta
   const result = flowGrammar.graphStatement();
   if (flowGrammar.errors.length > 0) {
     const tok: IToken = flowGrammar.errors[0].token;
+    const pos = errorPosition(st, tok, lexed.tokens);
     diagnostics.push({
       severity: 'warning',
       code: 'flowchart.syntax',
-      message: `Cannot parse \`${firstLine(st.text)}\`${tok.image ? ` near \`${tok.image}\`` : ''}; statement skipped.`,
-      ...position(st, tok.startLine, tok.startColumn),
+      message: pos.atEnd
+        ? `\`${firstLine(st.text)}\` ends unexpectedly; statement skipped.`
+        : `Cannot parse \`${firstLine(st.text)}\` near \`${tok.image}\`; statement skipped.`,
+      line: pos.line,
+      column: pos.column,
     });
     return undefined;
   }

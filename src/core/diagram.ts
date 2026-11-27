@@ -1,4 +1,5 @@
 import { detectHeader, type DetectedHeader } from './detect';
+import { finalizeDiagnostics } from './diagnostics';
 import { parseMetaDirectives } from './directives';
 import { sanitizeGraph, type CanvasGraph } from './graph';
 import { layoutWithElk } from './layout/elk';
@@ -57,9 +58,26 @@ export interface ParsedDiagram<M = unknown> {
 
 export interface ParseDiagramOptions {
   diagrams: readonly DiagramDefinition<any>[];
+  /**
+   * Raise `skipped` and `incompatible` diagnostics to `error` (see
+   * `DiagnosticCategory`). The diagram is still parsed and drawn as usual;
+   * use this to reject sources that would not be drawn as written or that
+   * standard Mermaid would refuse.
+   */
+  strict?: boolean;
 }
 
-export function parseDiagram(source: string, { diagrams }: ParseDiagramOptions): ParsedDiagram {
+/**
+ * Parse a Mermaid source into a `CanvasGraph`. Never throws: problems are
+ * reported as diagnostics, each with a `category`.
+ */
+export function parseDiagram(source: string, options: ParseDiagramOptions): ParsedDiagram {
+  const parsed = parseUnchecked(source, options);
+  finalizeDiagnostics(parsed.diagnostics, options.strict ?? false);
+  return parsed;
+}
+
+function parseUnchecked(source: string, { diagrams }: ParseDiagramOptions): ParsedDiagram {
   const pre = preprocess(source);
   const diagnostics: Diagnostic[] = [...pre.diagnostics];
   const header = detectHeader(pre.body);

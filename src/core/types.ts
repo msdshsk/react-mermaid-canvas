@@ -47,6 +47,17 @@ export const CANVAS_DIAGRAM_KINDS: readonly DiagramKind[] = [
 export type DiagnosticSeverity = 'error' | 'warning' | 'info';
 
 /**
+ * What a diagnostic means for the drawing (set by `parseDiagram`):
+ * - `skipped`: part of the source was not read or not applied (a statement
+ *   dropped, a block closed automatically, a reference ignored). The drawing
+ *   differs from what was written.
+ * - `incompatible`: drawn as written, but standard Mermaid rejects the source.
+ * - `ignored`: valid syntax the canvas deliberately does not draw (click,
+ *   icons, theme config, unsupported shapes drawn as rectangles).
+ */
+export type DiagnosticCategory = 'skipped' | 'incompatible' | 'ignored';
+
+/**
  * A problem found while processing a diagram. Parsers are expected to be
  * tolerant: anything they cannot interpret becomes a diagnostic and the rest
  * of the diagram is still rendered.
@@ -60,6 +71,8 @@ export interface Diagnostic {
   line?: number;
   /** 1-based column in the original source. */
   column?: number;
+  /** See `DiagnosticCategory`. Filled in by `parseDiagram` when the producer did not set it. */
+  category?: DiagnosticCategory;
 }
 
 /** Layout direction, normalised from Mermaid's `TD` / `TB` / `LR` / ... */

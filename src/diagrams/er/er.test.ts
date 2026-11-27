@@ -27,7 +27,8 @@ describe('ER parser — entities and attributes', () => {
         bigint other PK FK
         *int star
       }`);
-    expect(codes).toEqual([]);
+    // `PK FK` is read, but reported because Mermaid wants `PK, FK`.
+    expect(codes).toEqual(['er.space-separated-keys']);
     const e = model.entities[0];
     expect(e).toMatchObject({ name: '顧客', alias: '顧客マスタ' });
     expect(e.attributes).toEqual([

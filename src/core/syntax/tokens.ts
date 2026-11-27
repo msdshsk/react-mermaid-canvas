@@ -1,4 +1,37 @@
-import { createToken, type TokenType } from 'chevrotain';
+import { createToken, type IToken, type TokenType } from 'chevrotain';
+import type { Statement } from './statements';
+
+/**
+ * Source position of a parse error inside a statement. Chevrotain reports a
+ * missing token at the end of input with an EOF token whose position is NaN;
+ * that case points just after the last real token instead.
+ */
+export function errorPosition(
+  st: Statement,
+  token: IToken | undefined,
+  tokens: readonly IToken[],
+): { line: number; column: number; atEnd: boolean } {
+  let line = token?.startLine;
+  let column = token?.startColumn;
+  let atEnd = false;
+  if (line === undefined || column === undefined || Number.isNaN(line) || Number.isNaN(column)) {
+    atEnd = true;
+    const last = tokens[tokens.length - 1];
+    line = last?.endLine ?? 1;
+    column = last?.endColumn !== undefined ? last.endColumn + 1 : 1;
+    if (Number.isNaN(line) || Number.isNaN(column)) {
+      line = 1;
+      column = 1;
+    }
+  }
+  // Token positions are relative to the statement text; the first line of a
+  // statement starts at `st.column` in the source.
+  return {
+    line: st.line + line - 1,
+    column: line === 1 ? st.column + column - 1 : column,
+    atEnd,
+  };
+}
 
 /**
  * Chevrotain token backed by a sticky regular expression. Chevrotain cannot
