@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.vite/
+.tmp/
+*.log
+.DS_Store
+.idea/
+.vscode/
+*.tsbuildinfo
+coverage/
+
+# Private working notes
+.tasks/
+
+# Never commit auth credentials
+.npmrc
+.env
+.env.*
+!.env.example
