@@ -176,6 +176,22 @@ describe('swimlane layout', () => {
     expect(pool.y + pool.height).toBeGreaterThanOrEqual(acc.y + acc.height - 0.5);
   });
 
+  it('marks lanes, pools and sequence backgrounds as non-interactive (the canvas pans over them)', () => {
+    const lanes = parseDiagram(BUSINESS_FLOW('TB'), { diagrams: builtInDiagrams }).graph!;
+    for (const n of lanes.nodes.filter((x) => x.type === 'flowchart.lane' || x.type === 'flowchart.pool')) {
+      expect(n.interactive, n.id).toBe(false);
+    }
+    expect(lanes.nodes.filter((x) => x.type === 'flowchart.node').every((n) => n.interactive !== false)).toBe(true);
+
+    const seq = parseDiagram('sequenceDiagram\n box 社内\n  participant A\n end\n loop x\n  A->>B: m\n else\n  B->>A: n\n end', {
+      diagrams: builtInDiagrams,
+    }).graph!;
+    const backgrounds = seq.nodes.filter((n) => ['sequence.box', 'sequence.block', 'sequence.divider'].includes(n.type));
+    expect(backgrounds.length).toBeGreaterThan(0);
+    expect(backgrounds.every((n) => n.interactive === false)).toBe(true);
+    expect(seq.nodes.filter((n) => n.type === 'sequence.participant').every((n) => n.interactive !== false)).toBe(true);
+  });
+
   it('keeps plain flowcharts on ELK', async () => {
     const parsed = parseDiagram('flowchart TB\n subgraph a\n  A --> B\n end', { diagrams: builtInDiagrams });
     expect(parsed.graph!.data).toBeUndefined();

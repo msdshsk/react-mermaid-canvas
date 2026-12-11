@@ -305,6 +305,10 @@ function CanvasInner({
         const p = result.nodes.get(n.id);
         const manual = positions?.[n.id];
         const measured = rf.getInternalNode(n.id)?.measured;
+        // Backgrounds let pointer events through to the pane: React Flow puts
+        // `pointer-events: all` on every node when `onNodeClick` is set, which
+        // would stop panning over swimlane bands. `node.style` wins over it.
+        const background = n.interactive === false;
         const base: RmcNode = {
           id: n.id,
           type: resolveNodeType(n, nodeTypes),
@@ -312,8 +316,10 @@ function CanvasInner({
           position: manual ?? { x: p?.x ?? 0, y: p?.y ?? 0 },
           data: { node: n, kind: graph.kind },
           extent: n.parentId ? 'parent' : undefined,
-          draggable: n.draggable ?? nodesDraggable,
-          selectable: n.selectable,
+          draggable: background ? false : (n.draggable ?? nodesDraggable),
+          selectable: background ? false : n.selectable,
+          focusable: background ? false : undefined,
+          style: background ? { pointerEvents: 'none' } : undefined,
           zIndex: n.zIndex,
           measured,
         };
@@ -412,7 +418,11 @@ function CanvasInner({
   );
 
   const handleNodeClick = useCallback(
-    (event: MouseEvent, node: RmcNode) => onNodeClick?.(node.data.node, event),
+    (event: MouseEvent, node: RmcNode) => {
+      // Backgrounds never reach the consumer, even if an event slips through.
+      if (node.data.node.interactive === false) return;
+      onNodeClick?.(node.data.node, event);
+    },
     [onNodeClick],
   );
   const handleEdgeClick = useCallback(

@@ -60,6 +60,13 @@ export interface CanvasNode<D = unknown> {
    */
   selectable?: boolean;
   /**
+   * `false` for pure backgrounds (swimlane bands, sequence boxes and blocks):
+   * pointer events pass through to the canvas (so it pans), and the node is
+   * never selected, dragged, focused or reported to `onNodeClick`.
+   * Default true.
+   */
+  interactive?: boolean;
+  /**
    * The layout decides this node's size (like groups do), instead of the
    * measured size. Its component must fill 100% of the box.
    */

@@ -37,8 +37,11 @@ export interface BoxData {
 
 /** Sequence nodes are placed by meaning (time, participant order): no dragging. */
 const fixed = { draggable: false } as const;
-/** Backgrounds drawn behind messages: selecting them would raise them above everything. */
-const background = { draggable: false, selectable: false } as const;
+/**
+ * Backgrounds drawn behind messages (boxes, loop/alt frames, dividers): the
+ * canvas pans over them and clicks are not reported.
+ */
+const background = { interactive: false, draggable: false, selectable: false } as const;
 
 export const sequenceDiagram: DiagramDefinition<SequenceModel> = {
   kind: 'sequence',

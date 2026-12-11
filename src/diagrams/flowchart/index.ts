@@ -186,6 +186,8 @@ function swimlaneGraph(model: FlowModel, ctx: ParseContext): CanvasGraph {
       id,
       type: `flowchart.${kind}`,
       label: title,
+      // A background: the canvas pans over it and clicks are not reported.
+      interactive: false,
       draggable: false,
       selectable: false,
       sizedByLayout: true,
