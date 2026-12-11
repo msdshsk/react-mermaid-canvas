@@ -63,6 +63,34 @@ const CORPUS: Record<string, string> = {
     style C fill:#ff0
     linkStyle 1 stroke:#f00`,
   'header with semicolon': 'graph TD;A-->B;B-->C',
+  'swimlane-beta (lanes and a pool)': `swimlane-beta LR
+    subgraph co["受注センター"]
+      subgraph sales["営業"]
+        a1(["注文を受ける"]) --> a2["見積を作る"]
+      end
+      subgraph acc["経理"]
+        b1{"与信 OK?"}
+      end
+    end
+    subgraph cust["顧客"]
+      c1["見積を確認"]
+    end
+    a2 --> c1
+    c1 -- "はい" --> b1
+    b1 -. "NG" .-> a2`,
+  'flowchart with layout: swimlanes': `---
+config:
+  layout: swimlanes
+---
+flowchart TB
+  subgraph author["著者"]
+    s1["書誌を入力"] --> s2["PDF を入稿"]
+  end
+  subgraph batch["バッチ"]
+    s3["PDF を検証"]
+  end
+  s2 --> s3
+  s3 -- "差戻" --> s1`,
 };
 
 describe('flowchart parser agrees with Mermaid', () => {

@@ -24,6 +24,64 @@ flowchart LR
   classDef warn fill:#fff7ed,stroke:#ea580c
   class 保留 warn`,
   // Not String.raw: the markdown label below needs real backticks (\`).
+  'flowchart: swimlanes (TB)': `---
+title: 論文の投稿と公開
+config:
+  layout: swimlanes
+---
+flowchart TB
+  subgraph author["著者"]
+    s1["書誌を入力"] --> s2["PDF を入稿"]
+    s9["修正版を入稿"]
+  end
+  subgraph system["システム"]
+    s3["受付番号を発行"]
+    s10["差分を記録"]
+    s16["公開ページを生成"]
+  end
+  subgraph batch["バッチ"]
+    s4["PDF を検証"] --> s5{"形式 OK?"}
+    s11["再検証"]
+  end
+  subgraph admin["管理者"]
+    s6["内容を確認"] --> s7{"受理?"}
+    s12["差戻理由を記入"]
+    s13["最終承認"]
+  end
+  subgraph ext["外部"]
+    s8["DOI を申請"]
+    s14["DOI を受領"]
+    s15["索引サービスへ登録"]
+    s17(["完了を通知"])
+  end
+  s2 --> s3 --> s4
+  s5 -- "OK" --> s6
+  s5 -- "NG" --> s12
+  s7 -- "受理" --> s13
+  s7 -- "差戻" --> s12
+  s12 --> s9 --> s10 --> s11 --> s5
+  s13 --> s8 --> s14 --> s15 --> s16 --> s17
+  classDef warn fill:#fff7ed,stroke:#ea580c
+  class s12 warn`,
+  'flowchart: swimlanes (LR, pool)': `swimlane-beta LR
+  subgraph co["受注センター"]
+    subgraph sales["営業"]
+      a1(["注文を受ける"]) --> a2["見積を作る"]
+      a5["契約を結ぶ"]
+    end
+    subgraph acc["経理"]
+      b1{"与信 OK?"}
+      b2["請求書を発行"]
+    end
+  end
+  subgraph cust["顧客"]
+    c1["見積を確認"] --> c2{"発注する?"}
+  end
+  a2 --> c1
+  c2 -- "はい" --> b1
+  c2 -. "いいえ" .-> a2
+  b1 -- "OK" --> a5 --> b2
+  b1 -- "NG" --> a2`,
   'flowchart: shapes & links': `flowchart TB
   A[rect] --> B(round) --> C([stadium]) --> D[[subroutine]]
   E[(cylinder)] --> F((circle)) --> G>asymmetric] --> H{diamond}

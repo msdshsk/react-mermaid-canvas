@@ -56,6 +56,7 @@ export {
   requirementDiagram,
   mindmapDiagram,
   layoutMindmap,
+  layoutSwimlanes,
   architectureDiagram,
   c4Diagram,
 } from '../diagrams';
@@ -101,6 +102,8 @@ export type {
   FlowNodeData,
   FlowSubgraphData,
   FlowLinkData,
+  FlowLaneData,
+  SwimlaneLayoutData,
   ClassNodeData,
   ClassRelationData,
   NoteData,

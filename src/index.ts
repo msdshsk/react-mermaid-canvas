@@ -41,6 +41,9 @@ export {
   C4ElementNode,
   C4BoundaryNode,
   C4RelEdge,
+  LaneNode,
+  PoolNode,
+  StickyLaneHeaders,
 } from './react/diagrams';
 export { EdgeEndMarker, type EndMarkerKind } from './react/markers';
 export { renderLabel } from './react/label';

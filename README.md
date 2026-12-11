@@ -11,6 +11,8 @@ Mermaid 記法の図を React Flow（`@xyflow/react`）上に描画する React 
 
 `flowchart` / `graph`、`erDiagram`、`classDiagram`、`stateDiagram`、`sequenceDiagram`、`requirementDiagram`、`mindmap`、`architecture-beta`、C4（`C4Context` ほか）。
 
+flowchart はスイムレーン（最上位の subgraph を担当ごとの帯にする配置）にも対応する。frontmatter で `config: layout: swimlanes` を指定するか、ヘッダを `swimlane-beta TB` / `swimlane-beta LR` にする。どちらも標準の Mermaid の書き方で、推奨は前者（スイムレーンに対応していない Mermaid でも、普通の flowchart として表示できる）。
+
 それ以外の図種（pie、gantt など）は `fallback` に渡される。対応範囲と Mermaid との違いは [docs/guide.md](docs/guide.md) を参照。
 
 ## インストール

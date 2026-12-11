@@ -172,7 +172,8 @@ export function parseFlowchart(body: string, ctx: ParseContext): FlowModel {
     if (target) target.style = { ...target.style, ...style };
   }
 
-  return { direction, nodes: [...nodes.values()], links, subgraphs, classDefs };
+  const swimlanes = ctx.header.keyword === 'swimlane-beta' || ctx.pre.config.layout === 'swimlanes';
+  return { direction, swimlanes, nodes: [...nodes.values()], links, subgraphs, classDefs };
 
   /** Mermaid's rule: a node belongs to the first subgraph that closes while mentioning it. */
   function closeSubgraph(sg: OpenSubgraph) {

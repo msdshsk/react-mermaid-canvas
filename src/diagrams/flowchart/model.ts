@@ -64,6 +64,11 @@ export interface FlowSubgraph {
 
 export interface FlowModel {
   direction: Direction;
+  /**
+   * Lay top-level subgraphs out as swimlanes: the `swimlane-beta` header, or
+   * `config: layout: swimlanes` (frontmatter / `%%{init}%%`) on a flowchart.
+   */
+  swimlanes: boolean;
   nodes: FlowNode[];
   links: FlowLink[];
   subgraphs: FlowSubgraph[];

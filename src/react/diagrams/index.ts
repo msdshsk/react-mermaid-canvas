@@ -4,6 +4,7 @@ import { C4BoundaryNode, C4ElementNode, C4RelEdge } from './c4';
 import { ClassNode, ClassRelationEdge, InterfaceNode } from './class';
 import { MindmapLinkEdge, MindmapNode } from './mindmap';
 import { RequirementNode, RequirementRelationEdge } from './requirement';
+import { LaneNode, PoolNode } from './swimlanes';
 import {
   ActivationNode,
   BlockNode,
@@ -58,6 +59,7 @@ export { RequirementNode, RequirementRelationEdge } from './requirement';
 export { MindmapNode, MindmapLinkEdge } from './mindmap';
 export { ArchServiceNode, ArchJunctionNode, ArchGroupNode, ArchEdge } from './architecture';
 export { C4ElementNode, C4BoundaryNode, C4RelEdge } from './c4';
+export { LaneNode, PoolNode, StickyLaneHeaders } from './swimlanes';
 
 /** Components for the built-in diagrams. Entries in MermaidCanvas `components` override these by type. */
 export const builtInComponents = {
@@ -65,6 +67,8 @@ export const builtInComponents = {
     'er.entity': EntityNode,
     'flowchart.node': FlowNode,
     'flowchart.subgraph': FlowSubgraphNode,
+    'flowchart.lane': LaneNode,
+    'flowchart.pool': PoolNode,
     'class.class': ClassNode,
     'class.interface': InterfaceNode,
     'class.note': NoteNode,

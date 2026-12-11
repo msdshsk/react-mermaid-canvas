@@ -20,6 +20,8 @@ function init() {
 
 const MERMAID_TYPE_TO_KIND: Record<string, DiagramKind> = {
   'flowchart-v2': 'flowchart',
+  // Mermaid's swimlane diagram (`swimlane-beta`) is flowchart syntax.
+  swimlane: 'flowchart',
   flowchart: 'flowchart',
   'flowchart-elk': 'flowchart',
   er: 'er',

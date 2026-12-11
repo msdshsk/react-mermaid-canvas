@@ -55,6 +55,11 @@ export interface CanvasNode<D = unknown> {
   /** Stacking order; negative values draw behind edges (e.g. sequence loop boxes). */
   zIndex?: number;
   /**
+   * Whether the node can be selected. Backgrounds (lanes, sequence blocks)
+   * set `false`: React Flow raises selected nodes above everything else.
+   */
+  selectable?: boolean;
+  /**
    * The layout decides this node's size (like groups do), instead of the
    * measured size. Its component must fill 100% of the box.
    */

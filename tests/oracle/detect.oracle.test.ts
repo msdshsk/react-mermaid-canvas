@@ -11,6 +11,7 @@ const SOURCES = [
   'flowchart LR\n A-->B',
   'graph TD\n A-->B',
   'graph TD;A-->B',
+  'swimlane-beta TB\n subgraph a\n A-->B\n end',
   'erDiagram\n A ||--o{ B : x',
   'classDiagram\n class A',
   'classDiagram-v2\n class A',

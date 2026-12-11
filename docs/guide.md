@@ -25,7 +25,7 @@ source ──► preprocess ──► detect ──► parser ──► model �
 
 | 図種 | ヘッダ | レイアウト | 主な対応範囲 |
 |---|---|---|---|
-| flowchart | `flowchart` / `graph` | ELK layered | 括弧の形14種と主な `@{ shape }`、リンク（実線・点線・太線・非表示、矢印・丸・×・双方向、テキスト）、`A & B --> C`、エッジ ID と `animate`、入れ子の subgraph、Markdown ラベル、`classDef` / `class` / `:::` / `style` / `linkStyle` |
+| flowchart | `flowchart` / `graph` / `swimlane-beta` | ELK layered（スイムレーンは独自） | 括弧の形14種と主な `@{ shape }`、リンク（実線・点線・太線・非表示、矢印・丸・×・双方向、テキスト）、`A & B --> C`、エッジ ID と `animate`、入れ子の subgraph、Markdown ラベル、`classDef` / `class` / `:::` / `style` / `linkStyle`、スイムレーン（下記） |
 | ER | `erDiagram` | ELK layered | 属性（型・PK/FK/UK・コメント）、エイリアス、記号と単語の多重度、識別 / 非識別、`direction`、スタイル |
 | class | `classDiagram` | ELK layered | メンバー（可視性・static・abstract・ジェネリクス）、アノテーション、関係6種と多重度、namespace、ノート、lollipop、スタイル |
 | state | `stateDiagram` | ELK layered | 開始・終了、説明行、複合状態の入れ子、並行領域（`--`）、fork / join / choice、ノート、スタイル |
@@ -38,6 +38,54 @@ source ──► preprocess ──► detect ──► parser ──► model �
 これ以外の図種（pie、gantt など）は `status: 'unsupported'` になり、`fallback` に渡される。
 
 図の `title`（frontmatter の `title`、または C4 / sequence の `title` 文）は、キャンバスの上部に表示される（`showTitle={false}` で非表示）。
+
+## スイムレーン（flowchart）
+
+業務フローのように、担当（利用者・システム・バッチなど）ごとの帯に手順を並べる配置。最上位の subgraph が1本のレーンになる。
+
+### 書き方
+
+推奨は、frontmatter で Mermaid のレイアウトに `swimlanes` を指定する書き方。
+
+```
+---
+config:
+  layout: swimlanes
+---
+flowchart TB
+  subgraph author["著者"]
+    s1["書誌を入力"] --> s2["PDF を入稿"]
+  end
+  subgraph batch["バッチ"]
+    s3["PDF を検証"] --> s4{"形式 OK?"}
+  end
+  s2 --> s3
+  s4 -- "NG" --> s1
+```
+
+| 書き方 | このライブラリ | Mermaid 12 | スイムレーンのレイアウトを持たない Mermaid（古い版） |
+|---|---|---|---|
+| `config: layout: swimlanes`（推奨。`%%{init: {"layout": "swimlanes"}}%%` でも同じ） | スイムレーン | スイムレーン | 普通の subgraph の flowchart として描かれる |
+| ヘッダを `swimlane-beta TB` / `swimlane-beta LR` にする | スイムレーン | スイムレーン | 図の種類が分からずエラー |
+
+どちらも標準の Mermaid の構文なので、ほかの道具では subgraph の図、またはスイムレーンの図として読める。
+
+### レーンとプール
+
+- 最上位の subgraph がレーンになる。並び順は定義順
+- 最上位の subgraph が subgraph を含む場合は、プールになる。その直下の subgraph がレーンになり、プールの見出しの帯がそれらのレーンをまとめる
+- どのレーンにも入っていない節は、名前のない最後のレーンに入る
+- レーンの中にさらに subgraph を書いた場合、その枠は描かず、節はレーンに入れる（`flowchart.swimlane-nested-subgraph`、info / `ignored`）
+- subgraph（レーン・プール）そのものにつないだリンクは描かない（`flowchart.swimlane-group-edge`、warning / `skipped`）
+
+### 配置
+
+- `TB` / `BT`: レーンは左から右に並ぶ縦の帯、流れは上から下（`BT` は下から上）。`LR` / `RL`: レーンは上から下に並ぶ横の帯、流れは左から右（`RL` は右から左）
+- レーンの帯は、図の端から端まで同じ太さで伸びる。背景は1本おきに薄く塗る。見出しは帯の頭（`TB` は上、`LR` は左）に置き、スクロールで見えなくなると画面の端に固定して表示する
+- 節の段（ランク）は、定義順に辿って戻る線を除いたうえで、流れの長さ（最長経路）で決める。`--->` のように長いリンクは段を余分に空ける。同じ段の節は、レーンが違っても位置がそろう
+- 線は、段と段のすき間と、各レーンの端の通り道だけを通るので、ほかの節を横切らない。戻る線（ループ）は節の横から出て、レーンの端の通り道を回り込む。同じ辺から出る線は、辺の上に振り分ける
+- 節の形、`classDef` / `style` / `:::`、リンクの種類とラベルは、通常の flowchart と同じ
+- レーンとプールは動かせない（選択もできない）。節はドラッグで動かせ、動かした節の線は鍵型の線に切り替わる
 
 ## Mermaid との互換性
 
@@ -101,7 +149,7 @@ const components = {
 
 | 図種 | ノードの type | エッジの type |
 |---|---|---|
-| flowchart | `flowchart.node`、`flowchart.subgraph` | `flowchart.link` |
+| flowchart | `flowchart.node`、`flowchart.subgraph`、`flowchart.lane`、`flowchart.pool` | `flowchart.link` |
 | ER | `er.entity`、`er.group` | `er.relationship` |
 | class | `class.class`、`class.interface`、`class.note`、`class.namespace` | `class.relation`、`class.note-link` |
 | state | `state.state`、`state.start`、`state.end`、`state.fork`、`state.choice`、`state.composite`、`state.region`、`state.note` | `state.transition`、`state.note-link` |
@@ -115,7 +163,7 @@ const components = {
 
 ### 見た目
 
-`.rmc-root` に定義した CSS 変数（`--rmc-node-bg`、`--rmc-node-border`、`--rmc-edge`、`--rmc-text`、`--rmc-mm-<n>` など）を上書きする。`classDef` などで付けたクラスは、`rmc-class-<名前>` としてもノードに付く。
+`.rmc-root` に定義した CSS 変数（`--rmc-node-bg`、`--rmc-node-border`、`--rmc-edge`、`--rmc-text`、`--rmc-mm-<n>`、スイムレーンの `--rmc-lane-bg` / `--rmc-lane-alt-bg` / `--rmc-lane-border` / `--rmc-lane-header-bg` など）を上書きする。`classDef` などで付けたクラスは、`rmc-class-<名前>` としてもノードに付く。
 
 ### レイアウト
 

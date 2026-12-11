@@ -37,6 +37,8 @@ export interface BoxData {
 
 /** Sequence nodes are placed by meaning (time, participant order): no dragging. */
 const fixed = { draggable: false } as const;
+/** Backgrounds drawn behind messages: selecting them would raise them above everything. */
+const background = { draggable: false, selectable: false } as const;
 
 export const sequenceDiagram: DiagramDefinition<SequenceModel> = {
   kind: 'sequence',
@@ -48,7 +50,7 @@ export const sequenceDiagram: DiagramDefinition<SequenceModel> = {
 
     model.boxes.forEach((b, i) => {
       const id = `box${i}`;
-      nodes.push({ id, type: 'sequence.box', label: b.title, sizedByLayout: true, zIndex: -2, ...fixed, data: { title: b.title, color: b.color } satisfies BoxData });
+      nodes.push({ id, type: 'sequence.box', label: b.title, sizedByLayout: true, zIndex: -2, ...background, data: { title: b.title, color: b.color } satisfies BoxData });
       layoutData.boxes.push({ id, participants: b.participants });
     });
 
@@ -91,10 +93,10 @@ export const sequenceDiagram: DiagramDefinition<SequenceModel> = {
           nodes.push({ id: e.id, type: 'sequence.note', label: e.text, sizedByLayout: true, ...fixed, data: { text: e.text } });
           break;
         case 'block-start':
-          nodes.push({ id: e.id, type: 'sequence.block', label: e.label, sizedByLayout: true, zIndex: -1, ...fixed, data: { kind: e.kind, label: e.label } satisfies BlockData });
+          nodes.push({ id: e.id, type: 'sequence.block', label: e.label, sizedByLayout: true, zIndex: -1, ...background, data: { kind: e.kind, label: e.label } satisfies BlockData });
           break;
         case 'block-divider':
-          nodes.push({ id: e.id, type: 'sequence.divider', label: e.label, sizedByLayout: true, zIndex: -1, ...fixed, data: { label: e.label } satisfies BlockData });
+          nodes.push({ id: e.id, type: 'sequence.divider', label: e.label, sizedByLayout: true, zIndex: -1, ...background, data: { label: e.label } satisfies BlockData });
           break;
         default:
           break;

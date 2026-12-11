@@ -6,7 +6,8 @@ import type { DiagramKind } from './types';
  * diagram graduates from beta.
  */
 const HEADER_PATTERNS: ReadonlyArray<readonly [DiagramKind, RegExp]> = [
-  ['flowchart', /^(?:flowchart-elk|flowchart|graph)$/],
+  // `swimlane-beta` is Mermaid's swimlane diagram: flowchart syntax, lane layout.
+  ['flowchart', /^(?:flowchart-elk|flowchart|graph|swimlane-beta)$/],
   ['sequence', /^sequenceDiagram$/],
   ['class', /^classDiagram(?:-v2)?$/],
   ['state', /^stateDiagram(?:-v2)?$/],

@@ -43,9 +43,10 @@ import {
   type LayoutResult,
   type ParsedDiagram,
   type Size,
+  type SwimlaneLayoutData,
 } from '../core';
 import { builtInDiagrams } from '../diagrams';
-import { builtInComponents } from './diagrams';
+import { builtInComponents, StickyLaneHeaders } from './diagrams';
 import { BendCommitContext, RoutedEdge, withBendHandle } from './edges';
 import { DefaultFallback, DiagnosticList, type FallbackProps } from './Fallback';
 import { LabelMeasurer, type LabelToMeasure } from './LabelMeasurer';
@@ -312,6 +313,7 @@ function CanvasInner({
           data: { node: n, kind: graph.kind },
           extent: n.parentId ? 'parent' : undefined,
           draggable: n.draggable ?? nodesDraggable,
+          selectable: n.selectable,
           zIndex: n.zIndex,
           measured,
         };
@@ -421,6 +423,7 @@ function CanvasInner({
   );
 
   const visibleDiagnostics = useMemo(() => diagnostics.filter((d) => d.severity !== 'info'), [diagnostics]);
+  const swimlanes = (graph.data as { swimlanes?: SwimlaneLayoutData } | undefined)?.swimlanes;
 
   return (
     <BendCommitContext.Provider value={commitBend}>
@@ -442,6 +445,10 @@ function CanvasInner({
         colorMode={colorMode}
       >
         {background ? <Background /> : null}
+        {ready && swimlanes ? (
+          // Pinned lane titles sit below the diagram title, if one is shown.
+          <StickyLaneHeaders data={swimlanes} topOffset={showTitle && graph.title ? 40 : 0} />
+        ) : null}
         {showTitle && graph.title ? (
           <Panel position="top-center" className="rmc-title">
             {graph.title}
